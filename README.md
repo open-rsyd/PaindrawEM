@@ -1,237 +1,150 @@
-# PainDraw REDCap external module
-(c) 2026 OPEN // Open Patient data Explorative Network
+# paindrawEM <img src="images/paindrawEM-logo.png" align="right" height="200" alt="paindrawEM logo" />
 
-**Author:** Anders Kristian Haakonsson, anders.kristian.haakonsson@rsyd.dk
+[![Tests](https://github.com/open-rsyd/PainDrawEM/actions/workflows/tests.yml/badge.svg)](https://github.com/open-rsyd/PainDrawEM/actions/workflows/tests.yml)
+[![License: GPL v3](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENCE)
+[![PHP](https://img.shields.io/badge/PHP-%E2%89%A5%208.1-777bb4)](composer.json)
+[![JSON schema](https://img.shields.io/badge/JSON%20schema-1.0-orange)](schema/paindraw_schema_1.0.json)
 
-## 1. Overview
+paindrawEM is a REDCap external module for collecting digital pain drawings. Participants draw on a background image, such as a body chart, directly in a REDCap instrument or survey. Each drawing is saved in the record as vector data (JSON). A PNG image of the drawing can also be saved.
 
-PainDraw is a REDCap external module that enables collection of **vector-based drawing data** from users directly within REDCap instruments and surveys.
+The JSON files follow an open, documented [schema](schema/paindraw_schema_1.0.json). They can be analysed with the R package [paindrawR](https://github.com/steenharsted/paindrawR), which turns drawings into measures such as pain extent, overall and per body region, and into heatmaps across groups of participants.
 
-The module was originally designed to capture **experienced pain** drawn on anatomical background images. However, it can be used for any drawing task where users mark regions or patterns on an image (e.g. pain maps, body charts, diagrams, or other templates).
+## Collect with paindrawEM. Analyse with paindrawR.
 
-Each drawing can be stored as:
+<p align="center">
+<img src="images/paindrawEM_and_paindrawR.png" width="100%" alt="Data flow from paindrawEM, paindraw_shiny, your own app or PNG images to paindrawR" />
+</p>
 
-- A **JSON file** containing stroke-level vector information (coordinates, colors, tools, etc.), and
-- Optionally, a **PNG image** representing the final drawing, as seen on the screen.
+## Features
 
-The JSON output is designed to be analysed using the **PainDrawR** package in R.
+- Interactive drawing canvas on REDCap instruments and surveys, with your own background image.
+- Two drawing tools: **spray** (default), which fills areas with scattered points, and **pen**, which draws continuous lines.
+- Configurable colour, line width, transparency, spray radius and spray density.
+- Works with mouse, touch and stylus input.
+- Saves each drawing as JSON (stroke coordinates and settings) and, optionally, as a PNG image.
+- Checks the data on the server before saving: only drawings that match the JSON schema are stored.
 
-## 2. Key Features
+## Requirements
 
-- Embed an interactive **HTML5 canvas** on REDCap instruments and surveys.
-- Use a **custom background image** (e.g. anatomical template, map, diagram).
-- Support for two drawing tools:
-  - **Spray** (default) – draws multiple points per coordinate to form sprayed regions.
-  - **Pen** – draws continuous lines.
-- Configurable drawing parameters:
-  - Line/spray width
-  - Color (HEX)
-  - Transparency (alpha)
-  - Spray radius and density
-- Automatic saving of:
-  - Vectorized stroke data as **JSON**.
-  - Optional **PNG** snapshot of the completed drawing.
-- Support for both **mouse** and **touch** input.
+- REDCap with External Module Framework version 16.
+- PHP 8.1 or later.
+- Optional: the PHP extension Imagick. If it is installed, the module writes the module version and drawing ID into the metadata of the saved PNG.
 
-## 3. Installation
+## Installation
 
-1. Copy the PainDraw module files to your REDCap external modules directory, following standard REDCap conventions.
-   The directory name must end with the module version, for example `paindraw_v1.0.0`. When installing from a
-   GitHub download, rename the extracted folder accordingly. The version is not stored anywhere else in the code:
-   it is read from the directory name and written to every saved drawing (`module_version`). Drawings are not
-   saved if the directory name has no version.
-2. Enable the module at the **system level** in REDCap (Control Center → External Modules).
-3. Enable PainDraw for the specific project(s) where you want to use it (Project Setup → External Modules → Enable PainDraw).
+1. Download the module and place it in the REDCap `modules` directory. The directory name must end with the module version, for example `paindrawem_v1.0.0`. The module reads its version from the directory name and writes it into every saved drawing. Drawings are not saved if the directory name has no version.
+2. Enable the module for the system: **Control Center → External Modules**.
+3. Enable the module for your project: **External Modules → Manage → Enable a module**.
 
-Refer to the general REDCap external modules documentation for details on installing and enabling modules.
+See the REDCap documentation on external modules for details.
 
-## 4. Project Configuration
-PainDraw is configured per project under:
+## Configuration
 
-> **Project Setup → External Modules → PainDraw → Configure module**
+Configure the module per project under **External Modules → Manage → paindrawEM → Configure**.
 
-The main configuration is defined through a repeatable setting called:
+Each canvas is set up as one block of settings and belongs to one instrument. An instrument can have only one canvas. To use a canvas on several instruments, for example the same body chart at baseline and follow-up, add a block for each instrument.
 
-> **“group_of_fields – Configure PainDraw drawing canvas (one per image)”**
+| Setting | Required | Default | Description |
+|---|---|---|---|
+| Instrument | Yes | | The instrument that shows the canvas. |
+| Canvas field | Yes | | A file upload field on the instrument. The canvas replaces the upload button, and the JSON file is stored in this field. |
+| Image file | Yes | | The background image. Supported formats: JPEG, PNG, WebP, AVIF and BMP. Without an image, no canvas is shown. |
+| Image store field | No | | A second file upload field on the same instrument, where a PNG copy of the drawing is stored. |
+| Canvas width / height | No | Size of the image | Canvas size in pixels. |
+| Drawing tool | No | Spray | `spray` or `pen`. |
+| Line width | No | 3 | Width of lines or spray points in pixels. |
+| Line color | No | `#fc3d03` (red) | HEX colour. Invalid values fall back to the default. |
+| Transparency | No | Pen 0 %, spray 90 % | 0–100 %. Each stroke has uniform transparency; overlapping strokes add up. |
+| Spray radius | No | 5 | Radius of the spray in pixels. |
+| Spray density | No | 15 | Number of spray points drawn per coordinate. |
 
-Each group defines one PainDraw canvas linked to one background image.
+## Using the canvas
 
-### 4.1 Required settings (per canvas)
+Participants draw on the background image with a mouse, a finger or a stylus. Below the canvas are two buttons:
 
-- **Instrument**
-  - Select the instrument where the PainDraw canvas should appear.
-  - Only **one** PainDraw canvas is allowed per instrument.
+- **Reset** clears the drawing.
+- **Download copy** downloads a PNG of the current drawing for the participant's own use.
 
-- **Canvas field**
-  - Select a **file upload** field on the chosen instrument.
-  - PainDraw will replace the standard file upload UI with the drawing canvas and background image.
-  - The JSON data will be stored back into this field as a file.
+The drawing is saved when the participant saves the instrument or submits the survey. Empty drawings are not saved.
 
-- **Image file**
-  - Upload the image file to use as the canvas background.
-  - Supported MIME types include e.g.: `image/jpeg`, `image/png`, `image/webp`, `image/avif`, `image/bmp`.
-  - If the file format is not supported, the module will display a configuration error instead of the canvas.
+## Data output
 
-### 4.2 Optional settings
+### JSON
 
-- **Image store field**
-  - Select an additional **file upload** field on the same instrument, where a PNG copy of the final drawing can be stored when the record is saved.
-  - This allows you to keep both a visual copy (PNG) and a vector representation (JSON) of the user input.
+Each drawing is stored as a JSON file in the canvas field, following [JSON schema 1.0](schema/paindraw_schema_1.0.json). Export the files like any other file upload field: through the REDCap API, or by downloading them from the record.
 
-- **Canvas width / Canvas height**
-  - Specify the canvas dimensions in pixels.
-  - If left blank, dimensions will be derived from the background image.
-  - These values are captured in the JSON metadata.
+The file contains information about the drawing and a list of strokes.
 
-- **Drawing tool**
-  - Choose the default drawing tool:
-    - `spray` (default)
-    - `pen`
+| Field | Description |
+|---|---|
+| `schema_version` | Version of the JSON format (`"1.0"`). Versioned separately from the module. |
+| `module_version` | Version of the module that wrote the file, e.g. `"1.0.0"`. |
+| `app` | `"paindrawEM"`. |
+| `drawing_id` | `PID<project>-R<record>-F<field>-E<event>-I<instance>`. |
+| `timestamp` | Time of saving, UTC, `YYYY-MM-DDTHH:MM:SSZ`. |
+| `width`, `height`, `units` | Canvas size in pixels (`units` is always `"px"`). |
+| `template_file`, `template_md5` | File name and MD5 checksum of the background image. |
+| `strokes` | The strokes, in drawing order. |
 
-- **Line width**
-  - Width of lines or spray points in pixels (default: 3).
+Each stroke contains:
 
-- **Line color**
-  - Color of lines or spray points in HEX format (default: `#fc3d03`, red).
-  - If an invalid HEX value is provided, the default color will be used.
+| Field | Description |
+|---|---|
+| `stroke_id` | Stroke number, starting at 1. |
+| `draw_input_type` | `"mouse"` or `"touch"`. A stylus is recorded as one of these, depending on the device. |
+| `tool` | `"spray"` or `"pen"`. |
+| `color` | `#RRGGBB`. |
+| `line_width` | Line width in pixels. |
+| `spray_density`, `spray_radius` | Spray settings. `null` for pen strokes. |
+| `alpha` | Opacity from 0 (invisible) to 1 (opaque). |
+| `scale_factor` | Displayed width divided by canvas width. |
+| `device_pixel_ratio` | Pixel ratio of the participant's screen. |
+| `points` | `[x, y]` coordinates in canvas pixels (non-negative integers). |
 
-- **Transparency**
-  - Transparency of drawn lines or spray points expressed as **percent** (`0–100`).
-  - Default: `0` (fully opaque) for `pen`, `90` for `spray`.
-  - The module internally converts this to an alpha value (`0–1`) for rendering.
-  - Each pen stroke is drawn with uniform transparency. Overlapping strokes add up.
+### PNG (optional)
 
-### 4.3 Internal/technical settings
+If an image store field is set, a PNG of the drawing, as the participant saw it, is stored in that field as well.
 
-The module also maintains several internal fields:
+## Analysis with paindrawR
 
-- `format_error` – Flag for unsupported image formats.
-- `image_md5` – MD5 checksum of the uploaded background image.
-- `image_file_name` – Background image file name.
+[paindrawR](https://github.com/steenharsted/paindrawR) is an R package for importing, quantifying, analysing and visualising pain drawings from paindrawEM.
 
-These are used to ensure consistency and robustness of the configuration and data output, and are not ment to be edited manually.
+## Related software
 
+- [paindrawR](https://github.com/steenharsted/paindrawR): R package for analysing pain drawings.
+- [paindraw_shiny](https://github.com/steenharsted/paindraw_shiny): browser-based app that collects pain drawings in the same JSON format, without storing data on a server.
 
-## 5. User Experience
+Other applications can produce files that paindrawR reads by following the [JSON schema](schema/paindraw_schema_1.0.json).
 
-When PainDraw is configured for an instrument or survey:
+## Limitations
 
-- The user sees the uploaded **background image** embedded in an interactive canvas.
-- The configured drawing settings (tool, color, width, transparency, spray parameters) are automatically applied.
-- The module supports both **mouse** and **touch** input:
-  - Mouse: click and drag to draw.
-  - Touch: taps/drags are translated into mouse events for drawing.
+- An instrument can have only one canvas.
+- The canvas needs a modern browser with HTML5 canvas and JavaScript.
+- The module collects and stores drawings. It does not interpret them clinically.
+- Only the participant-facing text (the buttons) can be translated. Translations are available in English and Danish.
 
-The canvas UI includes:
+## Citation
 
-- **Reset** button  
-  Clears all strokes and reloads the background image. Previously stored strokes are discarded for that session.
+A paper describing paindrawEM and paindrawR is in preparation. Until it is published, please cite the software and state the version you used:
 
-- **Download copy** button  
-  Allows the user to download a local PNG file (`paindraw_copy.png`) of the current drawing for their own reference.
+> Haakonsson AK, Harsted SF, O'Neill S. *paindrawEM: a REDCap external module for collecting digital pain drawings* (version x.y.z) [Computer software]. 2026. https://github.com/open-rsyd/PainDrawEM
 
-Drawing data is stored when the user **saves** or **submits** the instrument/survey.
+If you analyse the data with paindrawR, please cite paindrawR as well.
 
+## Authors
 
-## 6. Data Storage and Export
+| Name | Affiliation | Role |
+|---|---|---|
+| Anders Kristian Haakonsson | OPEN // Open Patient data Explorative Network | Software (lead developer) |
+| Steen Flammild Harsted [![ORCID](https://img.shields.io/badge/ORCID-0000--0002--1879--2224-a6ce39?logo=orcid&logoColor=white)](https://orcid.org/0000-0002-1879-2224) | SDU Health Informatics and Technology, The Maersk Mc-Kinney Moller Institute, University of Southern Denmark | Conceptualization, specification, testing and validation, funding acquisition |
+| Søren O'Neill [![ORCID](https://img.shields.io/badge/ORCID-0000--0002--8064--7001-a6ce39?logo=orcid&logoColor=white)](https://orcid.org/0000-0002-8064-7001) | Department of Regional Health Research, University of Southern Denmark; Spine Centre, Lillebaelt Hospital, Kolding | Conceptualization, specification, testing and validation, funding acquisition |
 
-### 6.1 JSON stroke data
+## Contributing
 
-On record save (data entry or survey submission), the module:
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-1. Reads the hidden POST field `paindraw_stored_strokes` containing JSON data generated by the JavaScript frontend.
-2. Validates the JSON server-side to enforce:
-   - Correct data types and ranges.
-   - Valid colors (HEX) and numeric parameters.
-   - Valid coordinate pairs for strokes.
-3. Constructs a JSON document that follows [JSON schema 1.0](schema/paindraw_schema_1.0.json) (simplified):
+## License
 
-```json
-{
-  "schema_version": "1.0",
-  "module_version": "<x.y.z, from the module directory name>",
-  "app": "paindrawEM",
-  "drawing_id": "PID<Project>-R<Record>-F<CanvasField>-E<Event>-I<Instance>",
-  "timestamp": "<UTC, YYYY-MM-DDTHH:MM:SSZ>",
-  "width": <canvas_width>,
-  "height": <canvas_height>,
-  "units": "px",
-  "template_file": "<template_file_name>",
-  "template_md5": "<32 hex characters>",
-  "strokes": [ /* validated stroke data: stroke_id, draw_input_type, tool, color, line_width,
-                  spray_density, spray_radius, alpha, scale_factor, device_pixel_ratio, points */ ]
-}
-```
+© 2026 OPEN // Open Patient data Explorative Network.
 
-   The document is checked against the schema's rules before it is written. If it does not conform
-   (for example the module directory name has no `_vX.Y.Z` version, the template image has no checksum,
-   or there are no strokes), nothing is saved and an error is written to the PHP error log.
-
-4. Writes this JSON to a temporary file and stores it using REDCap::storeFile(...).
-5. Links the stored file to the canvas field as a file upload entry.
-
-You can export the JSON files via:
-
-- The standard data export tools in REDCap: **Data Exports, Reports, and Stats**
-- The API (for file exports from file upload fields), or
-- Manual download from the record’s file upload field.
-
-### 6.2 PNG image (optional)
-
-If an **image store field** is configured, the module also:
-
-1. Reads `paindraw_stored_png` from the POST data, containing a `data:image/png;base64,...` representation of the canvas.
-2. Validates and decodes the base64 payload.
-3. If the **Imagick** PHP extension is available:
-   - Loads the binary data into Imagick.
-   - Sets image properties such as:
-     - `Author` (module version)
-     - `Draw_id` (unique drawing ID)
-   - Normalizes and re-outputs the image as PNG.
-4. Stores the PNG using `REDCap::storeFile(...)`.
-5. Links the image file to the configured **image store field**.
-
-This enables downstream workflows that rely on either the visual representation (PNG) or the structured JSON.
-
-
-
-## 7. Data Analysis
-
-The JSON data generated by PainDraw is designed to be analysed with the **PainDrawR** package in R.
-
-PainDrawR can:
-
-- Read and parse PainDraw JSON files.
-- Reconstruct strokes, tools, colors, and canvas layouts.
-- Aggregate or visualize drawing data (e.g. pain distribution maps).
-
-For installation instructions, vignettes, and examples, please refer to:
-
-- PainDrawR GitHub repository: <https://github.com/steenharsted/PainDrawR>
-
-
-## 8. Citation
-If you use PainDraw and PainDrawR in research, please refer to the recommended citation(s) for both the module and the R package (to be added here when available).
-
-## 9. Limitations and Notes
-
-- Each instrument can host **only one** PainDraw canvas configuration.
-- Canvas rendering and drawing rely on modern browser support for **HTML5 canvas** and JavaScript.
-- The module does not perform any clinical interpretation of drawings; it only captures and stores data.
-- External Module support for i18n is not fully implemented. Only tools facing the participant can be translated. 
-
-
-## 10. License
-
-This program is free software: you can redistribute it and/or modify
-it under the terms of the GNU General Public License as published by
-the Free Software Foundation, either version 3 of the License, or
-(at your option) any later version.
-
-This program is distributed in the hope that it will be useful,
-but WITHOUT ANY WARRANTY; without even the implied warranty of
-MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-GNU General Public License for more details.
-
-You should have received a copy of the GNU General Public License
-along with this program.  If not, see <https://www.gnu.org/licenses/>.
+paindrawEM is free software, licensed under the [GNU General Public License v3.0 or later](LICENCE).
