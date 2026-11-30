@@ -1,0 +1,34 @@
+cff-version: 1.2.0
+message: >-
+  If you use paindrawEM, please cite it using the metadata below and state
+  the version you used. A paper describing paindrawEM and paindrawR is in
+  preparation.
+type: software
+title: "paindrawEM: a REDCap external module for collecting digital pain drawings"
+abstract: >-
+  paindrawEM is a REDCap external module for collecting digital pain
+  drawings. Participants draw on a background image, such as a body chart,
+  directly in a REDCap instrument or survey. Each drawing is saved as vector
+  data (JSON, following an open schema) and, optionally, as a PNG image. The
+  data can be analysed with the R package paindrawR.
+authors:
+  - given-names: Anders Kristian
+    family-names: Haakonsson
+    affiliation: "OPEN // Open Patient data Explorative Network"
+  - given-names: Steen Flammild
+    family-names: Harsted
+    affiliation: "SDU Health Informatics and Technology, The Maersk Mc-Kinney Moller Institute, University of Southern Denmark"
+    orcid: "https://orcid.org/0000-0002-1879-2224"
+  - given-names: Søren
+    family-names: O'Neill
+    affiliation: "Department of Regional Health Research, University of Southern Denmark; Spine Centre, Lillebaelt Hospital, Kolding"
+    orcid: "https://orcid.org/0000-0002-8064-7001"
+repository-code: "https://github.com/open-rsyd/PainDrawEM"
+license: GPL-3.0-or-later
+keywords:
+  - REDCap
+  - external module
+  - pain drawing
+  - pain
+  - body chart
+  - data collection

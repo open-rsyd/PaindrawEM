@@ -1,9 +1,9 @@
 {
-	"name": "PaindrawEM",
+	"name": "paindrawEM",
 
 	"namespace": "OPEN\\PaindrawEM",
 
-	"description": "PainDraw is a REDCap external module that enables collection of **vector-based drawing data** from users directly within REDCap instruments and surveys.",
+	"description": "paindrawEM collects pain drawings and other drawings on a background image in REDCap instruments and surveys. Each drawing is stored as vector data (JSON) and, optionally, as a PNG image. The data can be analysed with the R package paindrawR.",
 
 	"authors": [
 		{
@@ -17,14 +17,14 @@
 	"project-settings": [
 		{
 			"key": "group_of_fields",
-			"name": "Configure PainDraw drawing canvas (one per image)",
+			"name": "Configure paindrawEM drawing canvas (one per instrument)",
 			"required": false,
 			"type": "sub_settings",
 			"repeatable": true,
 			"sub_settings":[
 				{
 					"key": "instrument",
-					"name": "Select an instrument for the PainDraw drawing canvas.<br>NOTE: You can only have one PainDraw drawing canvas pr. REDCap instrument.",
+					"name": "Select an instrument for the paindrawEM drawing canvas.<br>NOTE: You can only have one paindrawEM drawing canvas pr. REDCap instrument.",
 					"required": true,
 					"type": "form-list",
 					"repeatable": false
@@ -54,7 +54,7 @@
 				},
 				{
 					"key": "image_store_field",
-					"name": "If you want a copy of the generated image stored in an file upload field on the instrument, specify which field here.<br>NOTE: The field must be on the same instrument as the PainDraw drawing canvas.",
+					"name": "If you want a copy of the generated image stored in an file upload field on the instrument, specify which field here.<br>NOTE: The field must be on the same instrument as the paindrawEM drawing canvas.",
 					"required": false,
 					"type": "field-list",
 					"field-type": "file",
