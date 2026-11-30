@@ -97,7 +97,10 @@ describe('strokes produced by paindraw.js', () => {
 
     drawStroke(env, [[60, 70], [-30, 70], [-30, -30], [500, 500]], via);
 
-    expect(checkStroke(env.strokes()[0])).toEqual([]);
+    const [stroke] = env.strokes();
+    expect(checkStroke(stroke)).toEqual([]);
+    // The upper bound depends on the canvas size, so it is not in the shared contract.
+    expect(stroke.p.every(([x, y]) => x <= env.cfg.canvas_width && y <= env.cfg.canvas_height)).toBe(true);
   });
 
   it('satisfy the contract with unusual but valid settings', async () => {

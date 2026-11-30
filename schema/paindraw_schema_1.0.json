@@ -131,7 +131,7 @@
           "exclusiveMinimum": 0
         },
         "points": {
-          "description": "Non-negative [x, y] integer pairs in canvas px. Values above the canvas dimensions are allowed.",
+          "description": "[x, y] integer pairs in canvas px, with 0 <= x <= width and 0 <= y <= height. The upper bounds cannot be expressed in JSON schema and are checked by the writer and by readers.",
           "type": "array",
           "minItems": 1,
           "items": { "$ref": "#/$defs/point" }

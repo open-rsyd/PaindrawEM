@@ -424,6 +424,38 @@ class SaveRecordTest extends PainDrawTestCase
         $this->assertStringContainsString('stroke_id must be unique', $this->loggedErrors());
     }
 
+    public function testPointsOnTheCanvasEdgeAreStored(): void
+    {
+        // canvasGroup() is 400 x 300
+        $this->postStrokes([self::validStroke(['p' => [[0, 0], [400, 300]]])]);
+
+        $this->saveRecord($this->makeModule([self::canvasGroup()]));
+
+        $this->assertSame([[0, 0], [400, 300]], $this->storedJson()['strokes'][0]['points']);
+    }
+
+    #[DataProvider('pointOutsideCanvasProvider')]
+    public function testNothingIsStoredWhenAPointIsOutsideTheCanvas(array $point): void
+    {
+        $this->postStrokes([
+            self::validStroke(['strokeId' => 1]),
+            self::validStroke(['strokeId' => 2, 'p' => [[10, 20], $point]]),
+        ]);
+
+        $this->saveRecord($this->makeModule([self::canvasGroup()]));
+
+        $this->assertSame([], \REDCap::$stored);
+        $this->assertStringContainsString('points must lie within the canvas', $this->loggedErrors());
+    }
+
+    public static function pointOutsideCanvasProvider(): array
+    {
+        return [
+            'x above width' => [[401, 20]],
+            'y above height' => [[10, 301]],
+        ];
+    }
+
     public function testADrawingWithoutStrokesIsNotSaved(): void
     {
         $_POST['paindraw_stored_strokes'] = '[]';

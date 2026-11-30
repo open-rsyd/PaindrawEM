@@ -145,6 +145,7 @@ ctx.lineJoin = 'round';
 
 // Saving the original canvas size = img default
 const originalCanvasWidth  = paindraw_cfg.canvas_width;
+const originalCanvasHeight = paindraw_cfg.canvas_height;
 let rect = null; 
 let scaleFactor = 1;
 
@@ -153,13 +154,16 @@ function updateCanvasViewMetrics() {
   scaleFactor = rect.width / originalCanvasWidth
 };
 
-// Canvas px for a mouse event. Negative values are clamped to 0, because the
-// JSON schema does not allow them (a touch stroke can leave the canvas over the
-// left or top edge). Values past the right or bottom edge are kept.
+// Canvas px for a mouse event, clamped to [0, width] x [0, height], because the
+// JSON schema does not allow points outside the canvas (a touch stroke keeps
+// sending events after the finger leaves the canvas over any edge).
 function canvasPoint(e) {
   const x = Math.round((e.clientX - rect.left) / scaleFactor );
   const y = Math.round((e.clientY - rect.top) / scaleFactor );
-  return [Math.max(0, x), Math.max(0, y)];
+  return [
+    Math.min(Math.max(0, x), originalCanvasWidth),
+    Math.min(Math.max(0, y), originalCanvasHeight),
+  ];
 }
 
 // Load a new background image
