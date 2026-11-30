@@ -1,6 +1,6 @@
 {
     "name": "open-rsyd/paindraw-em",
-    "description": "PainDraw REDCap external module (development dependencies for tests only)",
+    "description": "paindrawEM REDCap external module (development dependencies for tests only)",
     "type": "project",
     "license": "GPL-3.0-or-later",
     "require": {
