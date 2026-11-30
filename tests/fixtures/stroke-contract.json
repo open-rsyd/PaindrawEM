@@ -68,7 +68,8 @@
     },
     "p": {
       "type": "points",
-      "minItems": 1
+      "minItems": 1,
+      "min": 0
     }
   }
 }

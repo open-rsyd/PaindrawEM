@@ -179,6 +179,8 @@ class ValidateJsonInputTest extends PainDrawTestCase
             'point with one value' => [['p' => [[1]]], []],
             'point that is not an array' => [['p' => [5]], []],
             'fractional coordinates' => [['p' => [[1.5, 2]]], []],
+            'negative x coordinate' => [['p' => [[-1, 2]]], []],
+            'negative y coordinate' => [['p' => [[1, -2]]], []],
             'string coordinates' => [['p' => [['1', '2']]], []],
         ];
     }

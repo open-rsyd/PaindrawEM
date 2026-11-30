@@ -44,8 +44,9 @@ function checkStroke(stroke) {
     if (rule.type === 'points') {
       const valid = Array.isArray(value)
         && value.length >= rule.minItems
-        && value.every((pair) => Array.isArray(pair) && pair.length === 2 && pair.every(Number.isInteger));
-      if (!valid) errors.push(`${key}: not a list of integer [x, y] pairs`);
+        && value.every((pair) => Array.isArray(pair) && pair.length === 2
+          && pair.every((v) => Number.isInteger(v) && (rule.min === undefined || v >= rule.min)));
+      if (!valid) errors.push(`${key}: not a list of integer [x, y] pairs >= ${rule.min}`);
     }
   }
 
@@ -87,6 +88,19 @@ describe('strokes produced by paindraw.js', () => {
     expect(strokes).toHaveLength(1);
     expect(checkStroke(strokes[0])).toEqual([]);
     expect(Object.keys(strokes[0]).sort()).toEqual([...contract.strokeKeys].sort());
+  });
+
+  it.each(scenarios)('satisfy the contract when the $via stroke leaves the canvas ($tool)', async ({ tool, via }) => {
+    const env = await loadPainDraw({ cfg: { draw_tool: tool } });
+    env.rect.width = 200;
+    env.loadBackground();
+
+    drawStroke(env, [[60, 70], [-30, 70], [-30, -30], [500, 500]], via);
+
+    const [stroke] = env.strokes();
+    expect(checkStroke(stroke)).toEqual([]);
+    // The upper bound depends on the canvas size, so it is not in the shared contract.
+    expect(stroke.p.every(([x, y]) => x <= env.cfg.canvas_width && y <= env.cfg.canvas_height)).toBe(true);
   });
 
   it('satisfy the contract with unusual but valid settings', async () => {

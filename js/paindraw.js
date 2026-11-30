@@ -145,6 +145,7 @@ ctx.lineJoin = 'round';
 
 // Saving the original canvas size = img default
 const originalCanvasWidth  = paindraw_cfg.canvas_width;
+const originalCanvasHeight = paindraw_cfg.canvas_height;
 let rect = null; 
 let scaleFactor = 1;
 
@@ -152,6 +153,18 @@ function updateCanvasViewMetrics() {
   rect = canvas_field.getBoundingClientRect();
   scaleFactor = rect.width / originalCanvasWidth
 };
+
+// Canvas px for a mouse event, clamped to [0, width] x [0, height], because the
+// JSON schema does not allow points outside the canvas (a touch stroke keeps
+// sending events after the finger leaves the canvas over any edge).
+function canvasPoint(e) {
+  const x = Math.round((e.clientX - rect.left) / scaleFactor );
+  const y = Math.round((e.clientY - rect.top) / scaleFactor );
+  return [
+    Math.min(Math.max(0, x), originalCanvasWidth),
+    Math.min(Math.max(0, y), originalCanvasHeight),
+  ];
+}
 
 // Load a new background image
 function loadBackgroundImage(url) {
@@ -180,8 +193,7 @@ canvas_field.addEventListener('mousedown', function(e) {
   drawing = true;
   currentStrokeId++; // Increment stroke ID to mark a new stroke
 
-  const x = Math.round((e.clientX - rect.left) / scaleFactor );
-  const y = Math.round((e.clientY - rect.top) / scaleFactor );
+  const [x, y] = canvasPoint(e);
 
   // Start the spray at the initial point of the stroke
       
@@ -210,8 +222,7 @@ canvas_field.addEventListener('mousedown', function(e) {
 canvas_field.addEventListener('mousemove', function(e) {
   if (drawing && backgroundLoaded) {
     
-    const x = Math.round((e.clientX - rect.left) / scaleFactor );
-    const y = Math.round((e.clientY - rect.top) / scaleFactor );
+    const [x, y] = canvasPoint(e);
     
     if ( tool === 'spray') {
       doSpray(x, y);

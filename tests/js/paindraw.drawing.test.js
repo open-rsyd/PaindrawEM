@@ -220,6 +220,66 @@ describe('coordinates', () => {
     expect(second.scaleFactor).toBe(1);
     expect(second.p).toEqual([[50, 50]]);
   });
+
+  // Schema 1.0: points must lie within [0, width] x [0, height] (400 x 300 here).
+  // The canvas starts at client (10, 20) with scale 0.5.
+  it('clamps points past the left or top edge to 0', async () => {
+    const env = await loadReady();
+
+    drawStroke(env, [[60, 70], [0, 70], [60, 0], [-40, -30]]);
+
+    expect(env.strokes()[0].p).toEqual([[100, 100], [0, 100], [100, 0], [0, 0]]);
+  });
+
+  it('clamps points past the right or bottom edge to the canvas width and height', async () => {
+    const env = await loadReady();
+
+    drawStroke(env, [[60, 70], [260, 70], [60, 220], [260, 220]]);
+
+    expect(env.strokes()[0].p).toEqual([[100, 100], [400, 100], [100, 300], [400, 300]]);
+  });
+
+  it('keeps points exactly on the right or bottom edge unchanged', async () => {
+    const env = await loadReady();
+
+    drawStroke(env, [[60, 70], [210, 170]]);
+
+    expect(env.strokes()[0].p).toEqual([[100, 100], [400, 300]]);
+  });
+
+  it('clamps to the configured canvas size, not the displayed size', async () => {
+    const env = await loadReady({ canvas_width: 640, canvas_height: 480 });
+
+    drawStroke(env, [[60, 70], [400, 300]]);
+
+    expect(env.strokes()[0].p).toEqual([[100, 100], [640, 480]]);
+  });
+
+  it('clamps a touch stroke whose finger leaves the canvas before lifting', async () => {
+    const env = await loadReady();
+
+    drawStroke(env, [[60, 70], [20, 70], [0, 70], [-20, 70]], 'touch');
+
+    const [stroke] = env.strokes();
+    expect(stroke.drawInputType).toBe('touch');
+    expect(stroke.p).toEqual([[100, 100], [20, 100], [0, 100], [0, 100]]);
+  });
+
+  it('clamps a touch stroke whose finger leaves the canvas over the right edge', async () => {
+    const env = await loadReady();
+
+    drawStroke(env, [[60, 70], [200, 70], [210, 70], [300, 70]], 'touch');
+
+    expect(env.strokes()[0].p).toEqual([[100, 100], [380, 100], [400, 100], [400, 100]]);
+  });
+
+  it('paints at the clamped point, so the PNG matches the JSON', async () => {
+    const env = await loadReady({ draw_tool: 'pen' });
+
+    drawStroke(env, [[60, 70], [-40, 70], [300, 300]]);
+
+    expect(env.ctx.lineTo.mock.calls.slice(-3)).toEqual([[100, 100], [0, 100], [400, 300]]);
+  });
 });
 
 describe('touch input', () => {

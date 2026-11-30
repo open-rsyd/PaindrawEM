@@ -332,7 +332,7 @@ class PaindrawEM extends \ExternalModules\AbstractExternalModule {
 
 				[$x, $y] = $pair;
 
-				if ( ! is_int($x) || ! is_int($y) ) {
+				if ( ! is_int($x) || ! is_int($y) || $x < 0 || $y < 0 ) {
 					throw $invalid();
 				}
 
@@ -413,8 +413,9 @@ class PaindrawEM extends \ExternalModules\AbstractExternalModule {
 	/**
 	 * Checks the header of a drawing against schema/paindraw_schema_1.0.json, so a file that
 	 * does not follow the schema is never stored. The strokes are checked by validateJsonInput(),
-	 * which is at least as strict as the schema, except for the rule the schema leaves to the
-	 * writer: stroke_id must be unique within a drawing.
+	 * which is at least as strict as the schema, except for the rules the schema leaves to the
+	 * writer: stroke_id must be unique within a drawing, and every point must lie within
+	 * [0, width] x [0, height] (a JSON schema cannot compare a value with another key).
 	 *
 	 * @throws \ValidationException
 	 */
@@ -446,6 +447,21 @@ class PaindrawEM extends \ExternalModules\AbstractExternalModule {
 		if( is_array($strokes) ) {
 			$ids = array_column($strokes, 'stroke_id') ;
 			$check( count($ids) === count(array_unique($ids)), 'stroke_id must be unique within a drawing' ) ;
+
+			$width = $doc['width'] ?? null ;
+			$height = $doc['height'] ?? null ;
+			if( $positiveInt($width) && $positiveInt($height) ) {
+				$inside = true ;
+				foreach( $strokes as $stroke ) {
+					foreach( (array) ( $stroke['points'] ?? [] ) as $point ) {
+						if( $point[0] > $width || $point[1] > $height ) {
+							$inside = false ;
+							break 2 ;
+						}
+					}
+				}
+				$check( $inside, 'points must lie within the canvas (x <= width, y <= height)' ) ;
+			}
 		}
 
 		if( $problems ) {

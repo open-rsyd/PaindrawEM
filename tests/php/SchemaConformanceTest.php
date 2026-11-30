@@ -44,6 +44,7 @@ class SchemaConformanceTest extends PainDrawTestCase
             'one spray stroke' => [[self::validStroke()]],
             'one pen stroke' => [[self::validStroke(['tool' => 'pen', 'sprayDensity' => null, 'sprayRadius' => null])]],
             'touch input' => [[self::validStroke(['drawInputType' => 'touch'])]],
+            'zero coordinates' => [[self::validStroke(['p' => [[0, 0]]])]],
             'several strokes' => [[
                 self::validStroke(['strokeId' => 1]),
                 self::validStroke(['strokeId' => 2, 'tool' => 'pen', 'sprayDensity' => null, 'sprayRadius' => null, 'alpha' => 0.25]),
@@ -129,6 +130,8 @@ class SchemaConformanceTest extends PainDrawTestCase
             'point with one coordinate' => ['points', [[1]]],
             'point with three coordinates' => ['points', [[1, 2, 3]]],
             'fractional coordinate' => ['points', [[1.5, 2]]],
+            'negative x coordinate' => ['points', [[-1, 2]]],
+            'negative y coordinate' => ['points', [[1, -2]]],
         ];
     }
 
