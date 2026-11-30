@@ -99,7 +99,7 @@ Each stroke contains:
 | `alpha` | Opacity from 0 (invisible) to 1 (opaque). |
 | `scale_factor` | Displayed width divided by canvas width. |
 | `device_pixel_ratio` | Pixel ratio of the participant's screen. |
-| `points` | `[x, y]` coordinates in canvas pixels (non-negative integers). |
+| `points` | `[x, y]` coordinates in canvas pixels: integers with `0 <= x <= width` and `0 <= y <= height`. A stroke that leaves the canvas is recorded on its edge. |
 
 ### PNG (optional)
 
