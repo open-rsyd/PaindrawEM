@@ -332,7 +332,7 @@ class PaindrawEM extends \ExternalModules\AbstractExternalModule {
 
 				[$x, $y] = $pair;
 
-				if ( ! is_int($x) || ! is_int($y) ) {
+				if ( ! is_int($x) || ! is_int($y) || $x < 0 || $y < 0 ) {
 					throw $invalid();
 				}
 

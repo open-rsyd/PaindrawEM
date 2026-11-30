@@ -131,7 +131,7 @@
           "exclusiveMinimum": 0
         },
         "points": {
-          "description": "[x, y] integer pairs in canvas px. May be negative or outside the canvas.",
+          "description": "Non-negative [x, y] integer pairs in canvas px. Values above the canvas dimensions are allowed.",
           "type": "array",
           "minItems": 1,
           "items": { "$ref": "#/$defs/point" }
@@ -157,8 +157,8 @@
     "point": {
       "type": "array",
       "prefixItems": [
-        { "type": "integer" },
-        { "type": "integer" }
+        { "type": "integer", "minimum": 0 },
+        { "type": "integer", "minimum": 0 }
       ],
       "items": false,
       "minItems": 2

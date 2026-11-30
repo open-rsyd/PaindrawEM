@@ -153,6 +153,15 @@ function updateCanvasViewMetrics() {
   scaleFactor = rect.width / originalCanvasWidth
 };
 
+// Canvas px for a mouse event. Negative values are clamped to 0, because the
+// JSON schema does not allow them (a touch stroke can leave the canvas over the
+// left or top edge). Values past the right or bottom edge are kept.
+function canvasPoint(e) {
+  const x = Math.round((e.clientX - rect.left) / scaleFactor );
+  const y = Math.round((e.clientY - rect.top) / scaleFactor );
+  return [Math.max(0, x), Math.max(0, y)];
+}
+
 // Load a new background image
 function loadBackgroundImage(url) {
   let img = new Image();
@@ -180,8 +189,7 @@ canvas_field.addEventListener('mousedown', function(e) {
   drawing = true;
   currentStrokeId++; // Increment stroke ID to mark a new stroke
 
-  const x = Math.round((e.clientX - rect.left) / scaleFactor );
-  const y = Math.round((e.clientY - rect.top) / scaleFactor );
+  const [x, y] = canvasPoint(e);
 
   // Start the spray at the initial point of the stroke
       
@@ -210,8 +218,7 @@ canvas_field.addEventListener('mousedown', function(e) {
 canvas_field.addEventListener('mousemove', function(e) {
   if (drawing && backgroundLoaded) {
     
-    const x = Math.round((e.clientX - rect.left) / scaleFactor );
-    const y = Math.round((e.clientY - rect.top) / scaleFactor );
+    const [x, y] = canvasPoint(e);
     
     if ( tool === 'spray') {
       doSpray(x, y);

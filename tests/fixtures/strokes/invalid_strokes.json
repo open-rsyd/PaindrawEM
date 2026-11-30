@@ -337,5 +337,51 @@
         ]
       }
     ]
+  },
+  {
+    "name": "negative x coordinate",
+    "strokes": [
+      {
+        "strokeId": 1,
+        "drawInputType": "mouse",
+        "tool": "spray",
+        "color": "#fc3d03",
+        "lineWidth": 3,
+        "sprayDensity": 15,
+        "sprayRadius": 5,
+        "alpha": 0.1,
+        "scaleFactor": 1,
+        "dpr": 1,
+        "p": [
+          [
+            -1,
+            2
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "negative y coordinate",
+    "strokes": [
+      {
+        "strokeId": 1,
+        "drawInputType": "mouse",
+        "tool": "spray",
+        "color": "#fc3d03",
+        "lineWidth": 3,
+        "sprayDensity": 15,
+        "sprayRadius": 5,
+        "alpha": 0.1,
+        "scaleFactor": 1,
+        "dpr": 1,
+        "p": [
+          [
+            1,
+            -2
+          ]
+        ]
+      }
+    ]
   }
 ]
