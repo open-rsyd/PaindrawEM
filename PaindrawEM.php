@@ -3,12 +3,9 @@
 namespace OPEN\PaindrawEM ;
 
 use REDCap ;
-use Files ;
 
 class PaindrawEM extends \ExternalModules\AbstractExternalModule {
     
-	private ?string $_survey_hash=Null ;
-
 	private const ALLOWED_MIME_TYPES = [
 		'image/jpeg',
 		'image/png',
@@ -36,7 +33,6 @@ class PaindrawEM extends \ExternalModules\AbstractExternalModule {
 	
 	function redcap_survey_page(int $project_id, ?string $record, string $instrument, int $event_id, ?int $group_id, string $survey_hash): void
 	{
-		$this->_survey_hash = $survey_hash ;
 		$cfg = $this->parseModuleSettings($project_id, $instrument);
 		$cfg['survey'] = true ;
 		if( array_key_exists('img_url', $cfg) ) {
@@ -488,20 +484,9 @@ class PaindrawEM extends \ExternalModules\AbstractExternalModule {
 					$settings['tpl'] = $group['image_file_name'] ;
 					$settings['tpl_md5'] = $group['image_md5'] ;
 
-				    //generating img link from doc_id
-					$doc_id_hash = Files::docIdHash($group['image_file']) ;
-					$img_url = APP_PATH_WEBROOT . "DataEntry/image_view.php" ;
-					$img_url .= "?doc_id_hash=" . $doc_id_hash ;
-					$img_url .= "&pid=" . $project_id ;
-					$img_url .= "&id=" . $group['image_file'] ;
-
-					if( $this->_survey_hash ) {
-						$img_url .= "&s=" . $this->_survey_hash ;
-					}
-
-					//Populating settings object for java script
-					$settings['img_url'] = $img_url ;
-					
+					// The image is embedded in the page. image_view.php does not allow survey
+					// participants to read files uploaded in the module configuration.
+					$settings['img_url'] = $this->imageDataUri($group['image_file']) ;
 
 					if( isset($group['image_store_field']) ){
 						$settings['image_store_field'] = $group['image_store_field'] ;
@@ -561,6 +546,26 @@ class PaindrawEM extends \ExternalModules\AbstractExternalModule {
 
 		return $settings ;
 
+	}
+
+	/**
+	 * The background image as a data URI, or false if the file cannot be read or is not a
+	 * supported image. Only call this with doc ids from the module settings, never with an
+	 * id from the request, as no access check is made here.
+	 */
+	protected function imageDataUri($docId): string|false {
+
+		$file = REDCap::getFile($docId) ;
+		if( ! is_array($file) ) {
+			return false ;
+		}
+
+		[$mimeType, , $content] = $file ;
+		if( ! in_array($mimeType, self::ALLOWED_MIME_TYPES, true) || ! is_string($content) || $content === '' ) {
+			return false ;
+		}
+
+		return 'data:' . $mimeType . ';base64,' . base64_encode($content) ;
 	}
 
 	function iMagickInstalled(): bool
