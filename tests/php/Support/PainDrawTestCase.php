@@ -17,6 +17,9 @@ abstract class PainDrawTestCase extends TestCase
     protected function setUp(): void
     {
         \REDCap::reset();
+        foreach ([1, 2, 42] as $docId) {
+            \REDCap::addFakeFile($docId, 'image/png', "image{$docId}.png", TestImages::tinyPng() . $docId);
+        }
 
         $this->previousPost = $_POST;
         $_POST = [];

@@ -42,8 +42,7 @@ class HooksOutputTest extends PainDrawTestCase
         $this->assertSame('pain_draw', $cfg['canvas_field']);
         $this->assertSame(640, $cfg['canvas_width']);
         $this->assertSame(480, $cfg['canvas_height']);
-        $this->assertStringContainsString('doc_id_hash=hash42', $cfg['img_url']);
-        $this->assertStringNotContainsString('&s=', $cfg['img_url']);
+        $this->assertStringStartsWith('data:image/png;base64,', $cfg['img_url']);
 
         $this->assertStringContainsString(
             '<script src="https://example.test/modules/paindraw_v1.0.0/js/paindraw.js"></script>',
@@ -62,14 +61,14 @@ class HooksOutputTest extends PainDrawTestCase
         $this->assertFalse($module->jsModuleInitialised);
     }
 
-    public function testSurveyPageMarksSettingsAsSurveyAndAddsTheSurveyHashToTheImageUrl(): void
+    public function testSurveyPageMarksSettingsAsSurveyAndEmbedsTheImage(): void
     {
         $module = $this->makeModule([self::canvasGroup()]);
 
         $cfg = $this->extractConfig($this->surveyOutput($module));
 
         $this->assertTrue($cfg['survey']);
-        $this->assertStringEndsWith('&s=SURVEYHASH', $cfg['img_url']);
+        $this->assertStringStartsWith('data:image/png;base64,', $cfg['img_url']);
     }
 
     public function testSurveyPagePrintsNothingForAnInstrumentWithoutACanvas(): void

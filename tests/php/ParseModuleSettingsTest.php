@@ -3,6 +3,7 @@
 namespace OPEN\PaindrawEM\Tests;
 
 use OPEN\PaindrawEM\Tests\Support\PainDrawTestCase;
+use OPEN\PaindrawEM\Tests\Support\TestImages;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 
@@ -41,7 +42,7 @@ class ParseModuleSettingsTest extends PainDrawTestCase
         $cfg = $module->parseSettings(7, 'pain_form');
 
         $this->assertSame('second_field', $cfg['canvas_field']);
-        $this->assertStringContainsString('doc_id_hash=hash2&', $cfg['img_url']);
+        $this->assertSame('data:image/png;base64,' . base64_encode(TestImages::tinyPng() . 2), $cfg['img_url']);
     }
 
     public function testDefaultsAreUsedWhenOptionalSettingsAreEmpty(): void
@@ -146,14 +147,18 @@ class ParseModuleSettingsTest extends PainDrawTestCase
         ];
     }
 
-    public function testImageUrlPointsAtREDCapsImageViewer(): void
+    public function testImageIsEmbeddedAsADataUri(): void
     {
         $cfg = $this->makeModule([self::canvasGroup(['image_file' => 42])])->parseSettings(7, 'pain_form');
 
-        $this->assertSame(
-            APP_PATH_WEBROOT . 'DataEntry/image_view.php?doc_id_hash=hash42&pid=7&id=42',
-            $cfg['img_url']
-        );
+        $this->assertSame('data:image/png;base64,' . base64_encode(TestImages::tinyPng() . 42), $cfg['img_url']);
+    }
+
+    public function testAnUnreadableImageDisablesTheCanvas(): void
+    {
+        $cfg = $this->makeModule([self::canvasGroup(['image_file' => 99])])->parseSettings(7, 'pain_form');
+
+        $this->assertFalse($cfg['img_url']);
     }
 
     public function testUnsupportedImageFormatDisablesTheCanvas(): void
